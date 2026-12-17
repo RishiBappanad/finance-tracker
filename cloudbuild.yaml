@@ -25,3 +25,16 @@ substitutions:
   # until now.
   _BASE_PATH: /finance/
   _API_BASE: /finance
+  # TRACKSTACK_AUTH_URL's build-arg line (above) referenced this
+  # substitution since 70ddbff, but nothing ever defined it -- Cloud
+  # Build silently substitutes an undefined `_`-prefixed var as an empty
+  # string rather than erroring, so every build via this file (not
+  # deploy.yml, which sets this env var directly) baked an EMPTY
+  # VITE_TRACKSTACK_AUTH_URL into the frontend. With no auth base URL,
+  # the SSO/app-registry check the app runs on load never resolves --
+  # infinite loading spinner, not the blank-page symptom BASE_PATH/
+  # API_BASE being missing produces, which is why this one slipped past
+  # the fix above despite being the exact same root cause (a manual
+  # `gcloud builds submit --config=cloudbuild.yaml` missing a build-arg
+  # deploy.yml always passes).
+  _TRACKSTACK_AUTH_URL: /auth
